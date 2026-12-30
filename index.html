@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hopf knot</title>
+<meta name="description" content="A menu made of rings in four dimensions, every one linked through every other.">
+<link rel="icon" href="data:,">
+<style>
+html{color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eaf4f8;font:400 17px/1.4 "Segoe UI",system-ui,sans-serif}
+#knot{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#touch{position:fixed;touch-action:none;border-radius:50%}
+#name{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .15s;white-space:nowrap}
+#place{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#000}
+#place[hidden]{display:none}
+#place h1{margin:0 0 18px;font-weight:600;font-size:clamp(40px,7vw,96px)}
+button{min-height:46px;padding:0 22px;border:0;border-radius:4px;background:#bfe3f3;color:#04121a;font:600 16px/1 inherit;font-family:inherit;cursor:pointer;justify-self:center}
+</style>
+</head>
+<body>
+<canvas id="knot"></canvas>
+<div id="touch"></div>
+<div id="name"></div>
+<div id="place" hidden><h1></h1><button type="button">Back</button></div>
+<script type="module">
+import { makeKnot } from './knot.js';
+const $ = (q) => document.querySelector(q);
+const names = ['Music', 'Notes', 'Pictures', 'Mail', 'Models', 'Films', 'Sounds', 'Games', 'Maps', 'Work', 'Store', 'Memory', 'Sketches', 'Settings'];
+const places = names.map((n) => ({ k: n.toLowerCase(), n }));
+const under = ['North', 'East', 'South', 'West'].map((n) => ({ k: n.toLowerCase(), n }));
+const all = [...places, ...under];
+const go = (k) => {
+  $('#place h1').textContent = all.find((p) => p.k === k)?.n || '';
+  $('#place').hidden = false;
+  knot.run(false);
+  knot.set('off');
+};
+const knot = makeKnot({ canvas: $('#knot'), box: $('#touch'), name: $('#name'), places, under, go, colors: { music: [1, 0.52, 0.15], maps: [0.16, 1, 0.46], store: [0.5, 0.4, 1] } });
+$('#place button').onclick = () => { $('#place').hidden = true; knot.run(true); knot.set('home') };
+// beads: one for each thing in a place. w is how big, 0 to 1
+knot.data(Object.fromEntries(places.map((p, i) => [p.k, { items: Array.from({ length: 5 + ((i * 7) % 12) }, (_, j) => ({ t: `${p.n} ${j + 1}`, w: ((j * 37 + i * 11) % 10) / 10 })) }])));
+knot.run(true);
+window.knot = knot;
+</script>
+</body>
+</html>
